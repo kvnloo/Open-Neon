@@ -1,21 +1,19 @@
-## Open-Neon
-
-<p align="left">
-  <img src="assets/open_neon_architecture.png" alt="Open-Neon Architecture" width="480" />
+<p align="center">
+  <img src="assets/open_neon_banner.png" alt="OpenNeon Banner" width="100%" />
 </p>
 
-A single-file PyTorch implementation of an open, research-oriented Gemini 4 Neon-inspired architecture, combining a Sparse Mixture-of-Experts backbone with Gemma 4's hybrid attention, Attention Residuals (AttnRes), and Gemma 4's Multi-Token Prediction (MTP) drafter.
+## Open-Neon
 
-
+A single-file PyTorch implementation of an open, research-oriented Gemini 4 Neon-inspired architecture, combining a Sparse Mixture-of-Experts backbone with Gemma 4's hybrid attention, Attention Residuals (AttnRes), optional encoder-free multimodality, and Gemma 4's Multi-Token Prediction (MTP) drafter.
 
 ---
 
 ### Install
 
-Only PyTorch is required.
+Managed with [`uv`](https://docs.astral.sh/uv/) (only PyTorch is required):
 
 ```bash
-pip install torch
+uv sync
 ```
 
 ---
@@ -73,12 +71,16 @@ print(draft_tokens.shape)  # (1, 5)
 Run the included end-to-end example:
 
 ```bash
-python example.py
+uv run python example.py
 ```
 
 ---
 
 ### Architecture
+
+<p align="center">
+  <img src="assets/open_neon_architecture.png" alt="Open-Neon Detailed Architecture" width="520" />
+</p>
 
 - **Gemma 4 Hybrid Attention** — Interleaves local sliding-window attention and global full attention at a `5:1` ratio (with the final layer always global). Local layers use standard RoPE (`θ = 10,000`); global layers use **Proportional RoPE (`p-RoPE`, `θ = 1,000,000`, `p = 0.25`)** with a NoPE tail, **QK-Norm** (`q_norm`, `k_norm`, scale-free `v_norm`) with unity attention scaling, **K=V sharing** on global layers, and sandwich `RMSNorm`.
 - **Sparse Mixture-of-Experts (MoE)** — Top-`k` routed GeGLU experts (default `128` experts, `8` active per token) paired with an always-active shared GeGLU expert and Switch-style load-balancing auxiliary loss.

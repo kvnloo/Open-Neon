@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .serif { font-family: "Latin Modern Roman", "CMU Serif", "STIX Two Text", "Times New Roman", Georgia, serif; }
+      .hero-title { font-size: 76px; font-weight: 800; letter-spacing: -2.2px; }
+      .desc { font-size: 20px; font-weight: 400; fill: #334155; }
+      .diag-title { font-size: 13px; font-weight: 700; fill: #0F172A; }
+      .diag-sub { font-size: 10.5px; font-weight: 500; fill: #475569; }
+      .diag-badge { font-size: 10.5px; font-weight: 700; fill: #1D4ED8; }
+      .edge-txt { font-size: 10.5px; font-weight: 700; fill: #1D4ED8; }
+    </style>
+
+    <!-- All-white / off-white to soft blue gradient -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="52%" stop-color="#F8FAFC" />
+      <stop offset="100%" stop-color="#DCEBFF" />
+    </linearGradient>
+
+    <!-- Subtle blue radial glow behind diagram -->
+    <radialGradient id="blue-glow" cx="72%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.16" />
+      <stop offset="58%" stop-color="#60A5FA" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Blue accent gradient for "Neon" -->
+    <linearGradient id="neon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#0284C7" />
+    </linearGradient>
+
+    <!-- Subtle dot grid on right half -->
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#94A3B8" fill-opacity="0.22" />
+    </pattern>
+
+    <!-- Elevated white card shadow -->
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#1E3A8A" flood-opacity="0.08" />
+    </filter>
+
+    <!-- Arrowheads -->
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#334155" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563EB" />
+    </marker>
+  </defs>
+
+  <!-- 1280 x 720 YouTube Thumbnail Background -->
+  <rect x="0" y="0" width="1280" height="720" fill="url(#bg-grad)" />
+  <rect x="0" y="0" width="1280" height="720" fill="url(#blue-glow)" />
+  <rect x="520" y="0" width="760" height="720" fill="url(#dot-grid)" />
+
+  <!-- ===================================================================== -->
+  <!-- LEFT COLUMN: OPENNEON TITLE & DESCRIPTION (Vertically Centered)       -->
+  <!-- ===================================================================== -->
+
+  <text x="68" y="346" class="sans hero-title">
+    <tspan fill="#0F172A">Open</tspan><tspan fill="url(#neon-grad)">Neon</tspan>
+  </text>
+
+  <text x="70" y="398" class="sans desc">Single-file PyTorch implementation of a</text>
+  <text x="70" y="428" class="sans desc">Gemini 4 Neon–inspired Sparse MoE.</text>
+
+
+  <!-- ===================================================================== -->
+  <!-- RIGHT COLUMN: ARCHITECTURE DIAGRAM CARD                               -->
+  <!-- ===================================================================== -->
+
+  <rect x="504" y="136" width="712" height="448" rx="18" fill="#FFFFFF" fill-opacity="0.95" stroke="#DBEAFE" stroke-width="1.5" filter="url(#card-shadow)" />
+
+  <!-- Card Header -->
+  <text x="530" y="168" class="sans" style="font-size:12px; font-weight:700; letter-spacing:1px; fill:#64748B;">ARCHITECTURE OVERVIEW</text>
+  <line x1="530" y1="181" x2="1190" y2="181" stroke="#EFF6FF" stroke-width="1.4" />
+
+  <!-- Stage 1: Unified Inputs -->
+  <rect x="530" y="232" width="128" height="54" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.3" />
+  <text x="594" y="256" text-anchor="middle" class="sans diag-title">Text Tokens</text>
+  <text x="594" y="273" text-anchor="middle" class="sans diag-sub">Embed (×√d)</text>
+
+  <rect x="530" y="306" width="128" height="58" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3" stroke-dasharray="4,3" />
+  <text x="594" y="331" text-anchor="middle" class="sans diag-title">Raw Images</text>
+  <text x="594" y="349" text-anchor="middle" class="sans diag-sub">48×48 + 2D Pos</text>
+
+  <rect x="530" y="384" width="128" height="58" rx="10" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.3" stroke-dasharray="4,3" />
+  <text x="594" y="409" text-anchor="middle" class="sans diag-title">Raw Audio</text>
+  <text x="594" y="427" text-anchor="middle" class="sans diag-sub">16kHz · 40ms</text>
+
+  <!-- Input Merge Connectors -->
+  <path d="M 658 259 L 680 259 L 680 335 L 704 335" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)" />
+  <line x1="658" y1="335" x2="704" y2="335" stroke="#334155" stroke-width="1.5" />
+  <path d="M 658 413 L 680 413 L 680 335" fill="none" stroke="#334155" stroke-width="1.5" />
+
+  <!-- Stage 2: N x Open-Neon Backbone -->
+  <rect x="706" y="204" width="232" height="352" rx="14" fill="#F8FAFC" stroke="#93C5FD" stroke-width="1.5" />
+  <rect x="720" y="218" width="64" height="22" rx="11" fill="#DBEAFE" />
+  <text x="752" y="233" text-anchor="middle" class="sans diag-badge">N× (30L)</text>
+
+  <!-- Block AttnRes -->
+  <rect x="722" y="252" width="200" height="62" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.35" />
+  <text x="822" y="276" text-anchor="middle" class="sans diag-title" style="fill:#1E3A8A;">Block / Full AttnRes</text>
+  <text x="822" y="297" text-anchor="middle" class="serif" style="font-size:11.5px; font-style:italic; fill:#1D4ED8;">h<tspan dy="2.5" font-size="8.5">l</tspan><tspan dy="-2.5"> = Σ softmax(w</tspan><tspan dy="2.5" font-size="8.5">l</tspan><tspan dy="-5" font-size="8">⊤</tspan><tspan dy="2.5">Norm(v</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5">)) v</tspan><tspan dy="2.5" font-size="8.5">i</tspan></text>
+
+  <!-- Gemma 4 Hybrid Attention -->
+  <rect x="722" y="336" width="200" height="84" rx="10" fill="#FFFFFF" stroke="#60A5FA" stroke-width="1.4" />
+  <text x="822" y="362" text-anchor="middle" class="sans diag-title">Gemma 4 Hybrid Attn</text>
+  <text x="822" y="382" text-anchor="middle" class="sans diag-sub">5:1 Local RoPE · Global p-RoPE</text>
+  <text x="822" y="400" text-anchor="middle" class="sans diag-sub">QK-Norm · Global K = V</text>
+
+  <!-- Sparse MoE -->
+  <rect x="722" y="442" width="200" height="88" rx="10" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4" />
+  <text x="822" y="468" text-anchor="middle" class="sans diag-title">Sparse MoE</text>
+  <text x="822" y="488" text-anchor="middle" class="sans diag-sub">Top-8 / 128 GeGLU Experts</text>
+  <text x="822" y="506" text-anchor="middle" class="sans diag-sub">+ 1 Shared Expert · Aux Loss</text>
+
+  <!-- Internal vertical connectors -->
+  <line x1="822" y1="314" x2="822" y2="334" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)" />
+  <line x1="822" y1="420" x2="822" y2="440" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)" />
+
+  <!-- Stage 3 Top: Main LM Head -->
+  <rect x="992" y="212" width="198" height="92" rx="12" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" />
+  <text x="1091" y="242" text-anchor="middle" class="sans diag-title">LM Head + Softcap</text>
+  <text x="1091" y="262" text-anchor="middle" class="sans diag-sub">Final AttnRes &amp; RMSNorm</text>
+  <text x="1091" y="284" text-anchor="middle" class="sans diag-badge">Next Token (t + 1)</text>
+
+  <!-- Stage 3 Bottom: Gemma 4 MTP Drafter -->
+  <rect x="992" y="346" width="198" height="210" rx="14" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="1008" y="362" width="68" height="22" rx="11" fill="#2563EB" />
+  <text x="1042" y="377" text-anchor="middle" class="sans" style="font-size:10.5px; font-weight:700; fill:#FFFFFF;">MTP · 4×</text>
+
+  <text x="1091" y="414" text-anchor="middle" class="sans diag-title" style="fill:#1E3A8A;">Gemma 4 Drafter</text>
+  <text x="1091" y="434" text-anchor="middle" class="sans diag-sub">3 Local + 1 Global Layers</text>
+  <text x="1091" y="452" text-anchor="middle" class="sans diag-sub">Cross-Attn to Main KVs</text>
+
+  <rect x="1008" y="476" width="166" height="58" rx="9" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.25" />
+  <text x="1091" y="500" text-anchor="middle" class="sans diag-title" style="font-size:11.5px;">Clustered Top-k Head</text>
+  <text x="1091" y="519" text-anchor="middle" class="sans diag-badge">Drafts (t + 2 … t + k)</text>
+
+  <!-- Cross-tower Bridges -->
+  <path d="M 938 258 L 990 258" fill="none" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)" />
+  <text x="965" y="248" text-anchor="middle" class="serif" style="font-size:13px; font-weight:bold; font-style:italic; fill:#334155;">h<tspan dy="2.5" font-size="9">t</tspan></text>
+
+  <path d="M 965 258 L 965 368 L 990 368" fill="none" stroke="#334155" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr)" />
+
+  <path d="M 922 378 L 965 378 L 965 438 L 990 438" fill="none" stroke="#2563EB" stroke-width="1.7" marker-end="url(#arr-blue)" />
+  <rect x="942" y="396" width="46" height="20" rx="5" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1" />
+  <text x="965" y="410" text-anchor="middle" class="sans edge-txt">K, V</text>
+</svg>
