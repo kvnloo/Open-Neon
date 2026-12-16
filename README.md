@@ -109,6 +109,8 @@ Google DeepMind does not disclose exact parameter counts, layer depths, or activ
 - Gemma 4 Unified Multimodal (12B) — Hugging Face Blog: https://huggingface.co/blog/gemma4#unified-multimodal-12b
 - Attention Residuals (Kimi Team, Moonshot AI): https://arxiv.org/abs/2603.15031
 - Google DeepMind Model Cards (Gemini 4 Argon, Carbon, Neon): https://deepmind.google/discover/model-cards/
+- Gemini 4 Argon Model Card: https://deepmind.google/models/model-cards/gemini-4-argon/
+- Gemini 4 Carbon Model Card (PDF): https://storage.googleapis.com/deepmind-media/Model-Cards/Gemini-4-Carbon-Model-Card.pdf
 - Google AI Studio — Gemini 4 Neon Docs: https://ai.google.dev/docs/models/gemini-4-neon
 - Google AI Studio — What's New in Gemini 4 Neon: https://ai.google.dev/docs/whats-new-gemini-4-neon
 - Google Official Blog — Introducing Gemini 4 Neon: https://blog.google
