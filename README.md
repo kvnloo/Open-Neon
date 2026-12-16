@@ -1,6 +1,6 @@
 ## Open-Neon
 
-<p align="center">
+<p align="left">
   <img src="assets/open_neon_architecture.png" alt="Open-Neon Architecture" width="480" />
 </p>
 
