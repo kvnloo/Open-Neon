@@ -1,8 +1,8 @@
+## Open-Neon
+
 <p align="center">
   <img src="assets/open_neon_banner.png" alt="OpenNeon Banner" width="100%" />
 </p>
-
-## Open-Neon
 
 A single-file PyTorch implementation of an open, research-oriented Gemini 4 Neon-inspired architecture, combining a Sparse Mixture-of-Experts backbone with Gemma 4's hybrid attention, Attention Residuals (AttnRes), optional encoder-free multimodality, and Gemma 4's Multi-Token Prediction (MTP) drafter.
 
