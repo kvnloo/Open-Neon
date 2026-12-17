@@ -1,7 +1,18 @@
 ## Open-Neon
 
+
+
 <p align="center">
   <img src="assets/open_neon_banner.png" alt="OpenNeon Banner" width="100%" />
+</p>
+
+<p align="left">
+  <a href="https://pypi.org/project/open-neon/"><img src="https://img.shields.io/pypi/v/open-neon?style=for-the-badge&logo=pypi&logoColor=white&color=3670A0" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/open-neon/"><img src="https://img.shields.io/pypi/dm/open-neon?style=for-the-badge&logo=pypi&logoColor=white&color=3670A0" alt="PyPI downloads"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.10+-3670A0?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+"></a>
+  <a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-2.2+-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch 2.2+"></a>
+  <a href="https://github.com/kyegomez/Open-Neon/stargazers"><img src="https://img.shields.io/github/stars/kyegomez/Open-Neon?style=for-the-badge&logo=github&logoColor=white&color=181717" alt="GitHub stars"></a>
+  <a href="https://discord.gg/EamjgSaEQf"><img src="https://img.shields.io/badge/Swarms%20Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Swarms Discord"></a>
 </p>
 
 A single-file PyTorch implementation of an open, research-oriented Gemini 4 Neon-inspired architecture, combining a Sparse Mixture-of-Experts backbone with Gemma 4's hybrid attention, Attention Residuals (AttnRes), optional encoder-free multimodality, and Gemma 4's Multi-Token Prediction (MTP) drafter.
@@ -10,10 +21,14 @@ A single-file PyTorch implementation of an open, research-oriented Gemini 4 Neon
 
 ### Install
 
-Managed with [`uv`](https://docs.astral.sh/uv/) (only PyTorch is required):
+```bash
+uv pip install open-neon
+```
+
+From GitHub source:
 
 ```bash
-uv sync
+uv pip install "git+https://github.com/kyegomez/Open-Neon.git"
 ```
 
 ---
