@@ -4,9 +4,49 @@ version = "0.1.0"
 description = "Single-file PyTorch implementation of a Gemini 4 Neon-inspired Sparse MoE Transformer with Gemma 4 hybrid attention, Attention Residuals, optional encoder-free multimodality, and MTP drafter."
 readme = "README.md"
 requires-python = ">=3.10"
+authors = [
+    { name = "Kye Gomez", email = "kye@swarms.world" },
+]
+keywords = [
+    "artificial intelligence",
+    "deep learning",
+    "machine learning",
+    "pytorch",
+    "transformers",
+    "language model",
+    "mixture of experts",
+    "sparse moe",
+    "gemini",
+    "gemma",
+    "hybrid attention",
+    "attention residuals",
+    "rotary positional embedding",
+    "multimodal",
+    "multi-token prediction",
+    "speculative decoding",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
     "torch>=2.2.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/kyegomez/Open-Neon"
+Repository = "https://github.com/kyegomez/Open-Neon"
+Documentation = "https://github.com/kyegomez/Open-Neon#readme"
+Issues = "https://github.com/kyegomez/Open-Neon/issues"
 
 [build-system]
 requires = ["hatchling"]

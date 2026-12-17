@@ -106,7 +106,9 @@ class NeonConfig:
     image_channels: int = 3
     image_max_grid_size: int = 64
     audio_frame_samples: int = 640  # 40ms at 16 kHz
-    audio_hop_samples: Optional[int] = None  # Defaults to audio_frame_samples (non-overlapping)
+    audio_hop_samples: Optional[int] = (
+        None  # Defaults to audio_frame_samples (non-overlapping)
+    )
     image_token_id: Optional[int] = None
     audio_token_id: Optional[int] = None
 
@@ -174,7 +176,9 @@ class RMSNorm(nn.Module):
     def forward(self, x: Tensor) -> Tensor:
         dtype = x.dtype
         x_fp32 = x.float()
-        normed = x_fp32 * torch.rsqrt(x_fp32.pow(2).mean(dim=-1, keepdim=True) + self.eps)
+        normed = x_fp32 * torch.rsqrt(
+            x_fp32.pow(2).mean(dim=-1, keepdim=True) + self.eps
+        )
         if self.weight is not None:
             normed = normed * self.weight.float()
         return normed.to(dtype)
@@ -202,7 +206,11 @@ class RotaryEmbedding(nn.Module):
         self.rotary_dim = max(2, self.rotary_dim - (self.rotary_dim % 2))
 
         inv_freq = 1.0 / (
-            base ** (torch.arange(0, self.rotary_dim, 2, dtype=torch.float32) / self.rotary_dim)
+            base
+            ** (
+                torch.arange(0, self.rotary_dim, 2, dtype=torch.float32)
+                / self.rotary_dim
+            )
         )
         self.register_buffer("inv_freq", inv_freq, persistent=False)
 
@@ -342,28 +350,40 @@ class Gemma4Attention(nn.Module):
         super().__init__()
         self.is_global = is_global
         self.num_heads = config.num_heads
-        self.num_kv_heads = config.num_global_kv_heads if is_global else config.num_kv_heads
+        self.num_kv_heads = (
+            config.num_global_kv_heads if is_global else config.num_kv_heads
+        )
         self.head_dim = config.global_head_dim if is_global else config.head_dim
         self.num_kv_groups = self.num_heads // self.num_kv_heads
         self.sliding_window = None if is_global else config.sliding_window_size
         self.k_eq_v = is_global and config.global_k_eq_v
         self.qk_norm = config.qk_norm
         # Gemma 4 omits 1/sqrt(d) scaling when QK-Norm is active
-        self.scale = 1.0 if self.qk_norm else (self.head_dim ** -0.5)
+        self.scale = 1.0 if self.qk_norm else (self.head_dim**-0.5)
 
         self.q_proj = nn.Linear(config.dim, self.num_heads * self.head_dim, bias=False)
-        self.k_proj = nn.Linear(config.dim, self.num_kv_heads * self.head_dim, bias=False)
+        self.k_proj = nn.Linear(
+            config.dim, self.num_kv_heads * self.head_dim, bias=False
+        )
         if not self.k_eq_v:
-            self.v_proj = nn.Linear(config.dim, self.num_kv_heads * self.head_dim, bias=False)
+            self.v_proj = nn.Linear(
+                config.dim, self.num_kv_heads * self.head_dim, bias=False
+            )
         else:
             self.v_proj = None
         self.o_proj = nn.Linear(self.num_heads * self.head_dim, config.dim, bias=False)
 
         if self.qk_norm:
-            self.q_norm = RMSNorm(self.head_dim, eps=config.rms_norm_eps, elementwise_affine=True)
-            self.k_norm = RMSNorm(self.head_dim, eps=config.rms_norm_eps, elementwise_affine=True)
+            self.q_norm = RMSNorm(
+                self.head_dim, eps=config.rms_norm_eps, elementwise_affine=True
+            )
+            self.k_norm = RMSNorm(
+                self.head_dim, eps=config.rms_norm_eps, elementwise_affine=True
+            )
             # Scale-free value normalization (no learned affine weight)
-            self.v_norm = RMSNorm(self.head_dim, eps=config.rms_norm_eps, elementwise_affine=False)
+            self.v_norm = RMSNorm(
+                self.head_dim, eps=config.rms_norm_eps, elementwise_affine=False
+            )
         else:
             self.q_norm = nn.Identity()
             self.k_norm = nn.Identity()
@@ -372,7 +392,9 @@ class Gemma4Attention(nn.Module):
         self.rotary = RotaryEmbedding(
             head_dim=self.head_dim,
             base=config.global_rope_theta if is_global else config.local_rope_theta,
-            partial_rotary_factor=config.global_partial_rotary_factor if is_global else 1.0,
+            partial_rotary_factor=(
+                config.global_partial_rotary_factor if is_global else 1.0
+            ),
         )
 
     def forward(
@@ -384,12 +406,18 @@ class Gemma4Attention(nn.Module):
         past_len = past_kv[0].shape[2] if past_kv is not None else 0
 
         q = self.q_proj(x).view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
-        k_raw = self.k_proj(x).view(B, T, self.num_kv_heads, self.head_dim).transpose(1, 2)
+        k_raw = (
+            self.k_proj(x).view(B, T, self.num_kv_heads, self.head_dim).transpose(1, 2)
+        )
         if self.k_eq_v:
             # Global K=V sharing: reuse pre-norm, pre-RoPE K projection as V
             v_raw = k_raw
         else:
-            v_raw = self.v_proj(x).view(B, T, self.num_kv_heads, self.head_dim).transpose(1, 2)
+            v_raw = (
+                self.v_proj(x)
+                .view(B, T, self.num_kv_heads, self.head_dim)
+                .transpose(1, 2)
+            )
 
         q = self.q_norm(q)
         k = self.k_norm(k_raw)
@@ -425,7 +453,9 @@ class Gemma4Attention(nn.Module):
             attn_mask=attn_mask,
             scale=self.scale,
         )
-        out = out.transpose(1, 2).contiguous().view(B, T, self.num_heads * self.head_dim)
+        out = (
+            out.transpose(1, 2).contiguous().view(B, T, self.num_heads * self.head_dim)
+        )
         return self.o_proj(out), present_kv
 
 
@@ -444,7 +474,9 @@ class GeGLUFFN(nn.Module):
         self.down_proj = nn.Linear(intermediate_dim, dim, bias=False)
 
     def forward(self, x: Tensor) -> Tensor:
-        return self.down_proj(F.gelu(self.gate_proj(x), approximate="tanh") * self.up_proj(x))
+        return self.down_proj(
+            F.gelu(self.gate_proj(x), approximate="tanh") * self.up_proj(x)
+        )
 
 
 class SparseMoE(nn.Module):
@@ -464,7 +496,10 @@ class SparseMoE(nn.Module):
 
         self.router = nn.Linear(config.dim, config.num_experts, bias=False)
         self.experts = nn.ModuleList(
-            [GeGLUFFN(config.dim, config.moe_intermediate_dim) for _ in range(config.num_experts)]
+            [
+                GeGLUFFN(config.dim, config.moe_intermediate_dim)
+                for _ in range(config.num_experts)
+            ]
         )
 
         if config.num_shared_experts > 0:
@@ -483,16 +518,22 @@ class SparseMoE(nn.Module):
         router_logits = self.router(x_flat)  # (N, E)
         router_probs = F.softmax(router_logits.float(), dim=-1)
 
-        topk_weights, topk_indices = torch.topk(router_probs, self.top_k, dim=-1)  # (N, K)
+        topk_weights, topk_indices = torch.topk(
+            router_probs, self.top_k, dim=-1
+        )  # (N, K)
         if self.norm_topk_prob:
-            topk_weights = topk_weights / (topk_weights.sum(dim=-1, keepdim=True) + 1e-9)
+            topk_weights = topk_weights / (
+                topk_weights.sum(dim=-1, keepdim=True) + 1e-9
+            )
         topk_weights = topk_weights.to(x.dtype)
 
         # Load-balancing auxiliary loss: E * sum_e (f_e * P_e)
         one_hot = F.one_hot(topk_indices, num_classes=self.num_experts).float()
         tokens_per_expert = one_hot.sum(dim=1).mean(dim=0)  # (E,)
         router_prob_per_expert = router_probs.mean(dim=0)  # (E,)
-        aux_loss = self.num_experts * torch.sum(tokens_per_expert * router_prob_per_expert)
+        aux_loss = self.num_experts * torch.sum(
+            tokens_per_expert * router_prob_per_expert
+        )
 
         # Dispatch tokens to selected experts
         routed_out = torch.zeros_like(x_flat)
@@ -585,7 +626,7 @@ class MTPTransformerBlock(nn.Module):
         self.head_dim = config.mtp_head_dim
         self.num_kv_groups = self.num_heads // self.num_kv_heads
         self.sliding_window = None if is_global else config.mtp_sliding_window_size
-        self.scale = 1.0 if config.qk_norm else (self.head_dim ** -0.5)
+        self.scale = 1.0 if config.qk_norm else (self.head_dim**-0.5)
 
         # Self-attention
         self.pre_self_norm = RMSNorm(self.dim, eps=config.rms_norm_eps)
@@ -598,7 +639,9 @@ class MTPTransformerBlock(nn.Module):
         if config.qk_norm:
             self.q_norm = RMSNorm(self.head_dim, eps=config.rms_norm_eps)
             self.k_norm = RMSNorm(self.head_dim, eps=config.rms_norm_eps)
-            self.v_norm = RMSNorm(self.head_dim, eps=config.rms_norm_eps, elementwise_affine=False)
+            self.v_norm = RMSNorm(
+                self.head_dim, eps=config.rms_norm_eps, elementwise_affine=False
+            )
         else:
             self.q_norm = nn.Identity()
             self.k_norm = nn.Identity()
@@ -607,17 +650,27 @@ class MTPTransformerBlock(nn.Module):
         self.rotary = RotaryEmbedding(
             head_dim=self.head_dim,
             base=config.global_rope_theta if is_global else config.local_rope_theta,
-            partial_rotary_factor=config.global_partial_rotary_factor if is_global else 1.0,
+            partial_rotary_factor=(
+                config.global_partial_rotary_factor if is_global else 1.0
+            ),
         )
 
         # Cross-attention to main model's KV cache
         self.pre_cross_norm = RMSNorm(self.dim, eps=config.rms_norm_eps)
-        self.cross_q_proj = nn.Linear(self.dim, self.num_heads * self.head_dim, bias=False)
+        self.cross_q_proj = nn.Linear(
+            self.dim, self.num_heads * self.head_dim, bias=False
+        )
         # Lightweight projection aligning main model KVs to MTP KV space
         main_kv_dim = main_kv_heads * main_head_dim
-        self.cross_k_proj = nn.Linear(main_kv_dim, self.num_kv_heads * self.head_dim, bias=False)
-        self.cross_v_proj = nn.Linear(main_kv_dim, self.num_kv_heads * self.head_dim, bias=False)
-        self.cross_o_proj = nn.Linear(self.num_heads * self.head_dim, self.dim, bias=False)
+        self.cross_k_proj = nn.Linear(
+            main_kv_dim, self.num_kv_heads * self.head_dim, bias=False
+        )
+        self.cross_v_proj = nn.Linear(
+            main_kv_dim, self.num_kv_heads * self.head_dim, bias=False
+        )
+        self.cross_o_proj = nn.Linear(
+            self.num_heads * self.head_dim, self.dim, bias=False
+        )
         self.post_cross_norm = RMSNorm(self.dim, eps=config.rms_norm_eps)
 
         if config.qk_norm:
@@ -644,9 +697,15 @@ class MTPTransformerBlock(nn.Module):
 
         # 1. Causal self-attention over drafted tokens
         h = self.pre_self_norm(x)
-        q = self.q_norm(self.q_proj(h).view(B, T, self.num_heads, self.head_dim).transpose(1, 2))
-        k = self.k_norm(self.k_proj(h).view(B, T, self.num_kv_heads, self.head_dim).transpose(1, 2))
-        v = self.v_norm(self.v_proj(h).view(B, T, self.num_kv_heads, self.head_dim).transpose(1, 2))
+        q = self.q_norm(
+            self.q_proj(h).view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
+        )
+        k = self.k_norm(
+            self.k_proj(h).view(B, T, self.num_kv_heads, self.head_dim).transpose(1, 2)
+        )
+        v = self.v_norm(
+            self.v_proj(h).view(B, T, self.num_kv_heads, self.head_dim).transpose(1, 2)
+        )
 
         positions = torch.arange(past_len, past_len + T, device=x.device).unsqueeze(0)
         cos, sin = self.rotary(positions, dtype=q.dtype)
@@ -667,8 +726,14 @@ class MTPTransformerBlock(nn.Module):
             sliding_window=self.sliding_window,
             past_len=past_len,
         )
-        self_out = F.scaled_dot_product_attention(q, k_rep, v_rep, attn_mask=self_mask, scale=self.scale)
-        self_out = self_out.transpose(1, 2).contiguous().view(B, T, self.num_heads * self.head_dim)
+        self_out = F.scaled_dot_product_attention(
+            q, k_rep, v_rep, attn_mask=self_mask, scale=self.scale
+        )
+        self_out = (
+            self_out.transpose(1, 2)
+            .contiguous()
+            .view(B, T, self.num_heads * self.head_dim)
+        )
         x = x + self.post_self_norm(self.o_proj(self_out))
 
         # 2. Cross-attention to the main model's KV cache
@@ -679,12 +744,20 @@ class MTPTransformerBlock(nn.Module):
         main_v_flat = main_v.transpose(1, 2).contiguous().view(B, S, -1)
 
         cq = self.cross_q_norm(
-            self.cross_q_proj(h_c).view(B, T, self.num_heads, self.head_dim).transpose(1, 2)
+            self.cross_q_proj(h_c)
+            .view(B, T, self.num_heads, self.head_dim)
+            .transpose(1, 2)
         )
         ck = self.cross_k_norm(
-            self.cross_k_proj(main_k_flat).view(B, S, self.num_kv_heads, self.head_dim).transpose(1, 2)
+            self.cross_k_proj(main_k_flat)
+            .view(B, S, self.num_kv_heads, self.head_dim)
+            .transpose(1, 2)
         )
-        cv = self.cross_v_proj(main_v_flat).view(B, S, self.num_kv_heads, self.head_dim).transpose(1, 2)
+        cv = (
+            self.cross_v_proj(main_v_flat)
+            .view(B, S, self.num_kv_heads, self.head_dim)
+            .transpose(1, 2)
+        )
 
         ck_rep = ck.repeat_interleave(self.num_kv_groups, dim=1)
         cv_rep = cv.repeat_interleave(self.num_kv_groups, dim=1)
@@ -695,7 +768,11 @@ class MTPTransformerBlock(nn.Module):
             attn_mask=cross_attn_mask,
             scale=self.scale,
         )
-        cross_out = cross_out.transpose(1, 2).contiguous().view(B, T, self.num_heads * self.head_dim)
+        cross_out = (
+            cross_out.transpose(1, 2)
+            .contiguous()
+            .view(B, T, self.num_heads * self.head_dim)
+        )
         x = x + self.post_cross_norm(self.cross_o_proj(cross_out))
 
         # 3. GeGLU FFN
@@ -729,9 +806,11 @@ class ClusteredVocabHead(nn.Module):
         self.cluster_proj = nn.Linear(dim, self.num_clusters, bias=False)
         # Token projection table stored as (padded_vocab, dim) for fast cluster gathering
         self.token_weight = nn.Parameter(torch.empty(self.padded_vocab, dim))
-        nn.init.normal_(self.token_weight, mean=0.0, std=dim ** -0.5)
+        nn.init.normal_(self.token_weight, mean=0.0, std=dim**-0.5)
 
-    def forward(self, x: Tensor, full_logits: bool = False) -> Tuple[Tensor, Optional[Tensor]]:
+    def forward(
+        self, x: Tensor, full_logits: bool = False
+    ) -> Tuple[Tensor, Optional[Tensor]]:
         """
         Args:
             x: (B, T, D)
@@ -751,14 +830,18 @@ class ClusteredVocabHead(nn.Module):
 
         # Build candidate token IDs for the selected clusters: (B, T, K * cluster_size)
         offsets = torch.arange(self.cluster_size, device=x.device)
-        cand_ids = (top_clusters.unsqueeze(-1) * self.cluster_size + offsets).view(B, T, -1)
+        cand_ids = (top_clusters.unsqueeze(-1) * self.cluster_size + offsets).view(
+            B, T, -1
+        )
 
         # Gather weights only for selected candidates: (B, T, K*C, D)
         cand_weights = self.token_weight[cand_ids]
         cand_logits = torch.einsum("btd,btcd->btc", x, cand_weights)
 
         # Mask out any padded token IDs >= vocab_size
-        cand_logits = cand_logits.masked_fill(cand_ids >= self.vocab_size, float("-inf"))
+        cand_logits = cand_logits.masked_fill(
+            cand_ids >= self.vocab_size, float("-inf")
+        )
         return cand_logits, cand_ids
 
 
@@ -840,10 +923,14 @@ class MTPDrafter(nn.Module):
         x = self._fuse_inputs(main_hidden_states, next_token_ids)
 
         # Causal cross-attention mask: MTP position t attends to main KV positions <= t
-        cross_mask = _build_causal_mask(q_len=T, kv_len=main_last_kv[0].shape[2], device=x.device)
+        cross_mask = _build_causal_mask(
+            q_len=T, kv_len=main_last_kv[0].shape[2], device=x.device
+        )
 
         for layer in self.layers:
-            x, _ = layer(x, main_kv=main_last_kv, past_self_kv=None, cross_attn_mask=cross_mask)
+            x, _ = layer(
+                x, main_kv=main_last_kv, past_self_kv=None, cross_attn_mask=cross_mask
+            )
 
         x = self.final_norm(x)
         if self.use_clustered_head:
@@ -987,7 +1074,8 @@ class UnifiedMultimodalEmbedder(nn.Module):
         y_coords = torch.arange(H_p, device=images.device)
         x_coords = torch.arange(W_p, device=images.device)
         pos_2d = (
-            self.image_pos_y(y_coords)[:, None, :] + self.image_pos_x(x_coords)[None, :, :]
+            self.image_pos_y(y_coords)[:, None, :]
+            + self.image_pos_x(x_coords)[None, :, :]
         ).view(1, H_p * W_p, self.dim)
 
         return self.image_norm(x + pos_2d)
@@ -1012,7 +1100,9 @@ class UnifiedMultimodalEmbedder(nn.Module):
             if rem != 0:
                 waveforms = F.pad(waveforms, (0, hop - rem))
 
-        frames = waveforms.unfold(dimension=-1, size=frame_len, step=hop)  # (B, num_frames, frame_len)
+        frames = waveforms.unfold(
+            dimension=-1, size=frame_len, step=hop
+        )  # (B, num_frames, frame_len)
         return self.audio_norm(self.audio_proj(frames))
 
 
@@ -1062,7 +1152,9 @@ class OpenNeon(nn.Module):
         self.multimodal_embedder: Optional[UnifiedMultimodalEmbedder] = (
             UnifiedMultimodalEmbedder(config) if config.use_multimodal else None
         )
-        self.mtp_drafter: Optional[MTPDrafter] = MTPDrafter(config) if config.use_mtp else None
+        self.mtp_drafter: Optional[MTPDrafter] = (
+            MTPDrafter(config) if config.use_mtp else None
+        )
 
         self.apply(self._init_weights)
 
@@ -1136,10 +1228,16 @@ class OpenNeon(nn.Module):
         audio: Optional[Tensor] = None,
     ) -> NeonOutput:
         # 1. Unified token + optional encoder-free image/audio embeddings
-        h0, prefix_len = self._build_inputs_embeds(input_ids, images=images, audio=audio)
+        h0, prefix_len = self._build_inputs_embeds(
+            input_ids, images=images, audio=audio
+        )
 
         # If multimodal tokens were prepended, align targets with -100 ignore_index on the prefix
-        if targets is not None and prefix_len > 0 and targets.shape[1] == input_ids.shape[1]:
+        if (
+            targets is not None
+            and prefix_len > 0
+            and targets.shape[1] == input_ids.shape[1]
+        ):
             ignore_prefix = torch.full(
                 (targets.shape[0], prefix_len),
                 -100,
@@ -1150,7 +1248,9 @@ class OpenNeon(nn.Module):
 
         # 2. Initialize Block / Full Attention Residual state
         total_sublayers = self.config.depth * 2
-        sublayers_per_block = max(1, math.ceil(total_sublayers / self.config.attn_res_num_blocks))
+        sublayers_per_block = max(
+            1, math.ceil(total_sublayers / self.config.attn_res_num_blocks)
+        )
         res_state = BlockAttnResState(
             initial_state=h0,
             mode=self.config.attn_res_mode,
@@ -1243,7 +1343,7 @@ class OpenNeon(nn.Module):
 
         out = self.forward(input_ids, images=images, audio=audio)
         first_token = out.logits[:, -1:, :].argmax(dim=-1)  # (B, 1)
-        last_hidden = out.hidden_states[:, -1:, :]          # (B, 1, D)
+        last_hidden = out.hidden_states[:, -1:, :]  # (B, 1, D)
         draft_tokens, _ = self.mtp_drafter.draft(
             last_hidden=last_hidden,
             first_token=first_token,
